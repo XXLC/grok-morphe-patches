@@ -4,7 +4,8 @@
 
 The thirteen public bytecode patches share the app target
 in [Compatibility.kt](../patches/src/main/kotlin/io/github/xxlc/patches/grok/Compatibility.kt):
-`ai.x.grok` **1.2.62-release.00**, versionCode **11262200**, with `.apkm` input.
+`ai.x.grok` **1.2.62-release.00**, versionCode **11262200**, `minSdk` **29**,
+with `.apkm` input.
 Sources are in [patches/grok](../patches/src/main/kotlin/io/github/xxlc/patches/grok).
 
 The method names and descriptors below come from `Fingerprints.kt` and the Kotlin
@@ -163,9 +164,13 @@ or introducing additional state.
 The following additions were written for 1.2.57, re-mapped to 1.2.59 (where the
 `v1.2.0` bundle was built by CI, applied to the 1.2.59 APK with Morphe Desktop
 CLI and reported working on a device without per-patch coverage records), and
-now re-mapped to 1.2.62. The 1.2.62 port has only been statically reviewed on
-the decoded smali; it has not yet been built by CI, applied with Morphe CLI, or
-tested on a device (see the README verification section). The table shows
+now re-mapped to 1.2.62. For 1.2.62, prerelease `v1.3.0-dev.1` built in GitHub
+Actions, Morphe Desktop CLI v2.6.3 (`--validate`) applied all 13/13 patches
+(including all 4 disabled-by-default patches) to the 1.2.62 `.apkm` input and
+rebuilt and signed the APK with no patch failures, and the maintainer confirmed
+patching on a phone and reported it working without per-patch coverage records.
+`v1.3.0-dev.2` added `minSdk = 29` and applied cleanly with the same CLI (see the
+README verification section). The table shows
 whether each public patch is selected by default; every `enabledOption` defaults
 to true. Resource and flag dependencies may still run when a selected public
 patch has its option disabled.

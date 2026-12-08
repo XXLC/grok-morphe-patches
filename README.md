@@ -5,7 +5,7 @@ Patches by XXLC for Grok Android, compatible with Morphe Manager.
 ## Supported app
 
 Supports only `ai.x.grok` **1.2.62-release.00**, versionCode **11262200**,
-APKMirror **`.apkm`** input.
+APKMirror **`.apkm`** input, on Android 10 (API 29) or higher.
 
 ## Install with Morphe Manager
 
@@ -42,10 +42,17 @@ prepared for download, not completed downloads.
 
 ## Verification
 
-- The `1.2.62-release.00` (versionCode `11262200`) update has only been
-  statically reviewed against the decoded 1.2.62 smali and resources (names,
-  signatures, discriminators, registers and branch targets). It has not yet been
-  built in CI, applied to the APK with Morphe CLI, or tested on a device.
+- For `1.2.62-release.00` (versionCode `11262200`), prerelease `v1.3.0-dev.1`
+  built successfully in GitHub Actions. Morphe Desktop CLI v2.6.3
+  (`--validate`) applied all 13/13 patches (including all 4 disabled-by-default
+  patches) to the `1.2.62-release.00` `.apkm` input, and rebuilt and signed the
+  APK with no patch failures. The maintainer also confirmed patching on a phone
+  and reported it working. Per-patch device coverage was not recorded, so the
+  per-patch "Not tested on a device." notes in the table above remain unchanged.
+  That run reported that `AppTarget` was missing `minSdk` while the APK requires
+  `minSdkVersion` 29. `v1.3.0-dev.2` declares `minSdk = 29`; the same CLI run
+  applied all 13 patches with no warnings or errors. The phone check was not
+  repeated for `v1.3.0-dev.2`.
 - Previous `1.2.59-release.00` history (`v1.2.0`–`v1.2.3`): the maintainer
   installed the `v1.2.0` bundle on Grok `1.2.59-release.00` and reported it
   working. Which individual patches were exercised was not recorded, so
@@ -59,10 +66,10 @@ prepared for download, not completed downloads.
 
 ## Known limitations
 
-- The 1.2.62 update has only been statically reviewed on smali; it has not yet
-  been built in CI, applied with Morphe CLI, or tested on a device. For the
-  previous 1.2.59 releases, per-patch device coverage was unknown; only the
-  overall `v1.2.0` bundle was reported working.
+- For `1.2.62-release.00`, the overall bundle was patched on a phone and
+  reported working, but per-patch device coverage was not recorded. The same
+  applies to the previous 1.2.59 releases, where only the overall `v1.2.0` bundle
+  was reported working.
 - Library Download all passes its mode to the selection handler through one process-wide flag (`DownloadAllState.all`). Two library download actions that overlap in time can read each other's mode; carrying the mode per operation would mean threading state through obfuscated callbacks.
 - Selecting Copy prompt or Download all (post) runs the unnamed
   `PostActionFlagsPatch.kt` dependency. It changes equality comparisons for the
