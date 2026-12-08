@@ -4,7 +4,7 @@ Patches by XXLC for Grok Android, compatible with Morphe Manager.
 
 ## Supported app
 
-Supports only `ai.x.grok` **1.2.59-release.00**, versionCode **11259200**,
+Supports only `ai.x.grok` **1.2.62-release.00**, versionCode **11262200**,
 APKMirror **`.apkm`** input.
 
 ## Install with Morphe Manager
@@ -24,7 +24,7 @@ Select the supported app file and apply the patches.
 | Download best video quality | Select the best video URL already supplied by the server, preserving caption/music overlays and falling back to the original URL when needed. Images are unchanged. Not tested on a device. | Enabled |
 | Download file names | Use `Grok_yyyyMMdd_HHmmss_SSS_sequence` names for downloaded images/videos, preserving extensions and existing deduplication. Not tested on a device. | Enabled |
 | Download folders | Save every download, from inside a post and from the library, to `Download/Grok/Pictures` (images), `Download/Grok/Videos` (videos) or `Download/Grok` (other files), using the MediaStore Downloads collection (or the public Download directory before Android 10). Without this patch, library downloads land in the root `Download` folder. Includes the media viewer, GrokBot image saves and DownloadManager saves. Not tested on a device. | Enabled |
-| Copy prompt | Add a post menu item with the app's copy icon that copies the current media prompt; it is shown only for finished, non-moderated media (not while generation is loading, failed or moderated, so Retry stays visible) and hidden when the prompt is empty. No seed field was found in the 1.2.59 model. Not tested on a device. | Enabled |
+| Copy prompt | Add a post menu item with the app's copy icon that copies the current media prompt; it is shown only for finished, non-moderated media (not while generation is loading, failed or moderated, so Retry stays visible) and hidden when the prompt is empty. No seed field was found in the 1.2.62 model. Not tested on a device. | Enabled |
 | Ignore Team/Org Imagine lock | Make the app treat Imagine as allowed when a Team/Org setting disables it. App UI only: the server may still refuse Imagine requests, and the setting overridden was chosen by an organization admin. Use only on accounts you control. Not tested on a device. | Disabled |
 | Show Imagine tab | Always show the Imagine tab on the home screen, even when the remote home-layout flag hides it for new accounts or accounts that have not used Imagine recently. Team/Org admin locks are not overridden. Not tested on a device. | Enabled |
 | Keep screen on | Prevent automatic screen timeout while Grok's main Activity is resumed, including chat. Uses more battery. Not tested on a device. | Disabled |
@@ -42,20 +42,27 @@ prepared for download, not completed downloads.
 
 ## Verification
 
-- The maintainer installed the `v1.2.0` bundle on Grok 1.2.59-release.00 and
-  reported it working. Which individual patches were exercised was not recorded,
-  so per-patch device coverage is unknown. Names, registers and
-  branch targets were re-derived from the decoded 1.2.59 smali. The
-  `v1.2.0-dev.2` bundle builds in CI and Morphe Desktop CLI v1.20.0
-  (`--validate`, full bytecode mode) applied all 13 patches to the 1.2.59 APK.
-  The patched APK decodes, and a smali comparison with the original shows only
-  the 30 intended methods changed, with unchanged register counts. Android's
-  bytecode verifier behavior was not inspected separately.
-- The previous stable release `v1.1.0` supports Grok 1.2.57-release.01.
+- The `1.2.62-release.00` (versionCode `11262200`) update has only been
+  statically reviewed against the decoded 1.2.62 smali and resources (names,
+  signatures, discriminators, registers and branch targets). It has not yet been
+  built in CI, applied to the APK with Morphe CLI, or tested on a device.
+- Previous `1.2.59-release.00` history (`v1.2.0`–`v1.2.3`): the maintainer
+  installed the `v1.2.0` bundle on Grok `1.2.59-release.00` and reported it
+  working. Which individual patches were exercised was not recorded, so
+  per-patch device coverage is unknown. The `v1.2.0-dev.2` bundle built in CI
+  and Morphe Desktop CLI v1.20.0 (`--validate`, full bytecode mode) applied all
+  13 patches to the 1.2.59 APK; the patched APK decoded, and a smali comparison
+  with the original showed only the 30 intended methods changed with unchanged
+  register counts. Android's bytecode verifier behavior was not inspected
+  separately.
+- The earlier stable release `v1.1.0` supports Grok 1.2.57-release.01.
 
 ## Known limitations
 
-- Per-patch device coverage of the new patches and the 1.2.59 changes is unknown; only the overall bundle was reported working.
+- The 1.2.62 update has only been statically reviewed on smali; it has not yet
+  been built in CI, applied with Morphe CLI, or tested on a device. For the
+  previous 1.2.59 releases, per-patch device coverage was unknown; only the
+  overall `v1.2.0` bundle was reported working.
 - Library Download all passes its mode to the selection handler through one process-wide flag (`DownloadAllState.all`). Two library download actions that overlap in time can read each other's mode; carrying the mode per operation would mean threading state through obfuscated callbacks.
 - Selecting Copy prompt or Download all (post) runs the unnamed
   `PostActionFlagsPatch.kt` dependency. It changes equality comparisons for the
@@ -75,7 +82,15 @@ prepared for download, not completed downloads.
   queued events and other tracking paths have not been ruled out. Crashlytics may
   initialize before the app calls its setter.
 - Hide upgrade prompts changes Compose rendering and does not unlock paid
-  features or alter server limits. Other upgrade surfaces remain available.
+  features or alter server limits. Other upgrade surfaces remain available. In
+  1.2.62, a second `AnimatedContent` surface in the Imagine view reads
+  `Lb8/c5;->H:Lb8/pb;`; it has not been verified whether it is an upsell banner
+  and is currently left untouched.
+- Ignore Team/Org Imagine lock only overrides the synchronous check
+  (`Lm60/g;->j()Z`). The reactive `Flow<Boolean>` stored in `Lm60/g;->d`
+  computes the same Team/Org flags without going through `j()Z`, so reactive UI
+  observers on a Team/Org account may still hide Imagine entry points when state
+  updates.
 - Skip delete confirmation schedules the existing confirm and dismiss callbacks
   as a Compose side effect after the dialog group is composed. The first
   1.1.0-dev.1 build invoked them during composition and did not work on a device;
