@@ -13,6 +13,7 @@ internal val grokCompatibility = Compatibility(
         AppTarget(
             version = "1.2.62-release.00",
             versionCode = 11262200,
+            minSdk = 29,
         ),
     ),
 )
