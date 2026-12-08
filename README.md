@@ -52,7 +52,10 @@ prepared for download, not completed downloads.
   That run reported that `AppTarget` was missing `minSdk` while the APK requires
   `minSdkVersion` 29. `v1.3.0-dev.2` declares `minSdk = 29`; the same CLI run
   applied all 13 patches with no warnings or errors. The phone check was not
-  repeated for `v1.3.0-dev.2`.
+  repeated for `v1.3.0-dev.2`. A smali comparison of the `v1.3.0-dev.1` patched
+  APK with the original shows only the 30 intended methods changed, with
+  unchanged register counts, plus the two added action flag fields. Branch
+  targets in the patched output were not inspected separately.
 - Previous `1.2.59-release.00` history (`v1.2.0`–`v1.2.3`): the maintainer
   installed the `v1.2.0` bundle on Grok `1.2.59-release.00` and reported it
   working. Which individual patches were exercised was not recorded, so
