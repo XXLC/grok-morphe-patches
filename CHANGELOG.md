@@ -1,3 +1,9 @@
+## [1.3.0-dev.1](https://github.com/XXLC/grok-morphe-patches/compare/v1.2.3...v1.3.0-dev.1) (2026-12-08)
+
+### ✨ New Features
+
+* support Grok 1.2.62 ([6751b8c](https://github.com/XXLC/grok-morphe-patches/commit/6751b8cbde756f42095ee0b1f7b9edf70db3a768))
+
 ## [1.2.3](https://github.com/XXLC/grok-morphe-patches/compare/v1.2.2...v1.2.3) (2026-11-23)
 
 ### 🐛 Bug Fixes
