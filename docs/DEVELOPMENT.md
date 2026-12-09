@@ -169,8 +169,9 @@ Actions, Morphe Desktop CLI v2.6.3 (`--validate`) applied all 13/13 patches
 (including all 4 disabled-by-default patches) to the 1.2.62 `.apkm` input and
 rebuilt and signed the APK with no patch failures, and the maintainer confirmed
 patching on a phone and reported it working without per-patch coverage records.
-`v1.3.0-dev.2` added `minSdk = 29` and applied cleanly with the same CLI (see the
-README verification section). The table shows
+`v1.3.0-dev.2` added `minSdk = 29`, applied cleanly with the same CLI, and was
+also tested on a phone and reported working without per-patch coverage records
+(see the README verification section). The table shows
 whether each public patch is selected by default; every `enabledOption` defaults
 to true. Resource and flag dependencies may still run when a selected public
 patch has its option disabled.

@@ -46,13 +46,14 @@ prepared for download, not completed downloads.
   built successfully in GitHub Actions. Morphe Desktop CLI v2.6.3
   (`--validate`) applied all 13/13 patches (including all 4 disabled-by-default
   patches) to the `1.2.62-release.00` `.apkm` input, and rebuilt and signed the
-  APK with no patch failures. The maintainer also confirmed patching on a phone
-  and reported it working. Per-patch device coverage was not recorded, so the
-  per-patch "Not tested on a device." notes in the table above remain unchanged.
-  That run reported that `AppTarget` was missing `minSdk` while the APK requires
-  `minSdkVersion` 29. `v1.3.0-dev.2` declares `minSdk = 29`; the same CLI run
-  applied all 13 patches with no warnings or errors. The phone check was not
-  repeated for `v1.3.0-dev.2`. A smali comparison of the `v1.3.0-dev.1` patched
+  APK with no patch failures. The maintainer also confirmed patching
+  `v1.3.0-dev.1` on a phone and reported it working. That run reported that
+  `AppTarget` was missing `minSdk` while the APK requires `minSdkVersion` 29.
+  `v1.3.0-dev.2` declares `minSdk = 29`; the same CLI run applied all 13
+  patches with no warnings or errors, and the maintainer also tested
+  `v1.3.0-dev.2` on a phone and reported it working. Per-patch device coverage
+  was not recorded, so the per-patch "Not tested on a device." notes in the
+  table above remain unchanged. A smali comparison of the `v1.3.0-dev.1` patched
   APK with the original shows only the 30 intended methods changed, with
   unchanged register counts, plus the two added action flag fields. Branch
   targets in the patched output were not inspected separately.
@@ -69,10 +70,10 @@ prepared for download, not completed downloads.
 
 ## Known limitations
 
-- For `1.2.62-release.00`, the overall bundle was patched on a phone and
-  reported working, but per-patch device coverage was not recorded. The same
-  applies to the previous 1.2.59 releases, where only the overall `v1.2.0` bundle
-  was reported working.
+- For `1.2.62-release.00`, the overall `v1.3.0-dev.1` and `v1.3.0-dev.2` bundles
+  were tested on a phone and reported working, but per-patch device coverage was
+  not recorded. The same applies to the previous 1.2.59 releases, where only the
+  overall `v1.2.0` bundle was reported working.
 - Library Download all passes its mode to the selection handler through one process-wide flag (`DownloadAllState.all`). Two library download actions that overlap in time can read each other's mode; carrying the mode per operation would mean threading state through obfuscated callbacks.
 - Selecting Copy prompt or Download all (post) runs the unnamed
   `PostActionFlagsPatch.kt` dependency. It changes equality comparisons for the
