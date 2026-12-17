@@ -4,7 +4,7 @@ Patches by XXLC for Grok Android, compatible with Morphe Manager.
 
 ## Supported app
 
-Supports only `ai.x.grok` **1.2.62-release.00**, versionCode **11262200**,
+Supports only `ai.x.grok` **1.2.65-release.00**, versionCode **11265200**,
 APKMirror **`.apkm`** input, on Android 10 (API 29) or higher.
 
 ## Install with Morphe Manager
@@ -24,7 +24,8 @@ Select the supported app file and apply the patches.
 | Download best video quality | Select the best video URL already supplied by the server, preserving caption/music overlays and falling back to the original URL when needed. Images are unchanged. Not tested on a device. | Enabled |
 | Download file names | Use `Grok_yyyyMMdd_HHmmss_SSS_sequence` names for downloaded images/videos, preserving extensions and existing deduplication. Not tested on a device. | Enabled |
 | Download folders | Save every download, from inside a post and from the library, to `Download/Grok/Pictures` (images), `Download/Grok/Videos` (videos) or `Download/Grok` (other files), using the MediaStore Downloads collection (or the public Download directory before Android 10). Without this patch, library downloads land in the root `Download` folder. Includes the media viewer, GrokBot image saves and DownloadManager saves. Not tested on a device. | Enabled |
-| Copy prompt | Add a post menu item with the app's copy icon that copies the current media prompt; it is shown only for finished, non-moderated media (not while generation is loading, failed or moderated, so Retry stays visible) and hidden when the prompt is empty. No seed field was found in the 1.2.62 model. Not tested on a device. | Enabled |
+| Copy prompt | Add a post menu item with the app's copy icon that copies the current media prompt; it is shown only for finished, non-moderated media (not while generation is loading, failed or moderated, so Retry stays visible) and hidden when the prompt is empty. No seed field was found in the 1.2.65 model. Not tested on a device. | Enabled |
+| Retry moderated generations | Show the app's own Retry button next to Copy prompt and Dismiss on moderated Imagine image-edit and generation error screens, re-sending the stored request through Grok's built-in retry flow. Server-side moderation is unchanged, so a retried request can be moderated again. Not tested on a device. | Enabled |
 | Ignore Team/Org Imagine lock | Make the app treat Imagine as allowed when a Team/Org setting disables it. App UI only: the server may still refuse Imagine requests, and the setting overridden was chosen by an organization admin. Use only on accounts you control. Not tested on a device. | Disabled |
 | Show Imagine tab | Always show the Imagine tab on the home screen, even when the remote home-layout flag hides it for new accounts or accounts that have not used Imagine recently. Team/Org admin locks are not overridden. Not tested on a device. | Enabled |
 | Keep screen on | Prevent automatic screen timeout while Grok's main Activity is resumed, including chat. Uses more battery. Not tested on a device. | Disabled |
@@ -42,6 +43,11 @@ prepared for download, not completed downloads.
 
 ## Verification
 
+- For `1.2.65-release.00` (versionCode `11265200`), the targets were re-mapped
+  from 1.2.62 by static review of decoded smali and resources only. It has not
+  yet been built in GitHub Actions, applied with Morphe Desktop CLI, or tested on
+  a device, so treat 1.2.65 support as unverified until those checks are recorded.
+  The history below describes earlier versions.
 - For `1.2.62-release.00` (versionCode `11262200`), prerelease `v1.3.0-dev.1`
   built successfully in GitHub Actions. Morphe Desktop CLI v2.6.3
   (`--validate`) applied all 13/13 patches (including all 4 disabled-by-default
@@ -70,7 +76,7 @@ prepared for download, not completed downloads.
 
 ## Known limitations
 
-- For `1.2.62-release.00`, the overall `v1.3.0-dev.1` and `v1.3.0-dev.2` bundles
+- For `1.2.62-release.00` (previous target), the overall `v1.3.0-dev.1` and `v1.3.0-dev.2` bundles
   were tested on a phone and reported working, but per-patch device coverage was
   not recorded. The same applies to the previous 1.2.59 releases, where only the
   overall `v1.2.0` bundle was reported working.
@@ -94,11 +100,11 @@ prepared for download, not completed downloads.
   initialize before the app calls its setter.
 - Hide upgrade prompts changes Compose rendering and does not unlock paid
   features or alter server limits. Other upgrade surfaces remain available. In
-  1.2.62, a second `AnimatedContent` surface in the Imagine view reads
-  `Lb8/c5;->H:Lb8/pb;`; it has not been verified whether it is an upsell banner
-  and is currently left untouched.
+  1.2.65, a second `AnimatedContent` surface in the Imagine view reads
+  `Ld8/c5;->H:Ld8/qb;`, a usage-limit card that mixes reset-time notices with
+  upgrade actions; it is left untouched so quota information stays visible.
 - Ignore Team/Org Imagine lock only overrides the synchronous check
-  (`Lm60/g;->j()Z`). The reactive `Flow<Boolean>` stored in `Lm60/g;->d`
+  (`Lo/q0;->m()Z`). The reactive `Flow<Boolean>` stored in `Lo/q0;->d`
   computes the same Team/Org flags without going through `j()Z`, so reactive UI
   observers on a Team/Org account may still hide Imagine entry points when state
   updates.
