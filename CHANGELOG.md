@@ -1,3 +1,9 @@
+## [1.4.0-dev.1](https://github.com/XXLC/grok-morphe-patches/compare/v1.3.0...v1.4.0-dev.1) (2026-12-17)
+
+### ✨ New Features
+
+* hỗ trợ Grok 1.2.65 và thêm patch Retry moderated generations ([ac85616](https://github.com/XXLC/grok-morphe-patches/commit/ac8561686c18fefb4cd8795c1949ae437df3c9fb))
+
 ## [1.3.0](https://github.com/XXLC/grok-morphe-patches/compare/v1.2.3...v1.3.0) (2026-12-09)
 
 ### ✨ New Features
