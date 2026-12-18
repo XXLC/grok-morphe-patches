@@ -47,8 +47,19 @@ public final class QuotaChip {
             try {
                 Class<?> function = Class.forName("kotlin.jvm.functions.Function1");
                 Object unit = unit();
-                InvocationHandler handler = (proxy, method, args) ->
-                        method.getName().equals("invoke") ? unit : null;
+                // Compose compares callbacks with equals/hashCode, so these must not return null.
+                InvocationHandler handler = (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "equals":
+                            return proxy == args[0];
+                        case "hashCode":
+                            return System.identityHashCode(proxy);
+                        case "toString":
+                            return "QuotaChip.NoOpEvents";
+                        default:
+                            return unit;
+                    }
+                };
                 noOpEvents = Proxy.newProxyInstance(function.getClassLoader(), new Class<?>[] {function}, handler);
             } catch (Throwable ignored) {
                 return null;
