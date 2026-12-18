@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-18T01:40:46",
-  "description": "## [1.4.0-dev.2](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.1...v1.4.0-dev.2) (2026-12-18)\n\n### ✨ New Features\n\n* tự thử lại khi Imagine báo quá nhiều yêu cầu đang xử lý ([fb96b5c](https://github.com/XXLC/grok-morphe-patches/commit/fb96b5ca766776d80f026a9f103174f17f4886fb))",
-  "download_url": "https://github.com/XXLC/grok-morphe-patches/releases/download/v1.4.0-dev.2/patches-1.4.0-dev.2.mpp",
+  "created_at": "2026-12-18T02:20:19",
+  "description": "## [1.4.0-dev.3](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.2...v1.4.0-dev.3) (2026-12-18)\n\n### 🐛 Bug Fixes\n\n* tự thử lại trên mọi instance view model của bài đăng ([ac745f7](https://github.com/XXLC/grok-morphe-patches/commit/ac745f76897d3439108a490d8954eb8c76820ead))",
+  "download_url": "https://github.com/XXLC/grok-morphe-patches/releases/download/v1.4.0-dev.3/patches-1.4.0-dev.3.mpp",
   "signature_download_url": "",
-  "version": "1.4.0-dev.2"
+  "version": "1.4.0-dev.3"
 }

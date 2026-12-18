@@ -1,3 +1,9 @@
+## [1.4.0-dev.3](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.2...v1.4.0-dev.3) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* tự thử lại trên mọi instance view model của bài đăng ([ac745f7](https://github.com/XXLC/grok-morphe-patches/commit/ac745f76897d3439108a490d8954eb8c76820ead))
+
 ## [1.4.0-dev.2](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.1...v1.4.0-dev.2) (2026-12-18)
 
 ### ✨ New Features
