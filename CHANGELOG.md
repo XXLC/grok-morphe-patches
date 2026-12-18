@@ -1,3 +1,9 @@
+## [1.4.0-dev.4](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.3...v1.4.0-dev.4) (2026-12-18)
+
+### ✨ New Features
+
+* chuyển chip quota Imagine từ thanh nhập media sang thanh đầu thư viện ([8727561](https://github.com/XXLC/grok-morphe-patches/commit/8727561351c172cef655b1786c1f2ef6cbaf452a))
+
 ## [1.4.0-dev.3](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.2...v1.4.0-dev.3) (2026-12-18)
 
 ### 🐛 Bug Fixes
