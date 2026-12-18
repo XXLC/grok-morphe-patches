@@ -1,7 +1,7 @@
 package io.github.xxlc.patches.grok
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.methodCall
@@ -53,21 +53,42 @@ val quotaChipPatch = bytecodePatch(
     execute {
         if (enabled != true) return@execute
 
-        // Media viewer: capture the usage state, then skip drawing the chip. The surrounding
-        // replace group (opened before and closed after the call) stays balanced.
+        // Media viewer: capture the usage state on every composition (the chip call itself only runs in
+        // video mode), then skip drawing the chip. The surrounding replace group (opened before and
+        // closed after the call) stays balanced.
         LightboxComposerFingerprint.method.apply {
             val chipIndex = indexOfReference(Opcode.INVOKE_STATIC_RANGE, GrokNames.QUOTA_CHIP)
             // Arguments v12..v17: v12 = usage state (copy of p5), v14 = event callback (copy of p6).
             requireRegisters(chipIndex, 12, 13, 14, 15, 16, 17)
-            replaceInstruction(chipIndex, "invoke-static {v12, v14}, $CAPTURE")
+            replaceInstruction(chipIndex, "nop")
+            // .locals 30: v0 and v1 are assigned by the original code before they are first read.
+            addInstructions(
+                0,
+                """
+                    move-object/from16 v0, p5
+                    move-object/from16 v1, p6
+                    invoke-static {v0, v1}, $CAPTURE
+                """,
+            )
         }
 
         // Imagine feed: keep the chip, remember its state and callback.
         FeedComposerFingerprint.method.apply {
-            val chipIndex = indexOfReference(Opcode.INVOKE_STATIC_RANGE, GrokNames.QUOTA_CHIP)
-            // Arguments v2..v7: v2 = usage state, v4 = event callback (both loaded just before).
-            requireRegisters(chipIndex, 2, 3, 4, 5, 6, 7)
-            addInstruction(chipIndex, "invoke-static {v2, v4}, $CAPTURE")
+            requireRegisterCount(25) // .locals 21, this and three parameters.
+            indexOfReference(Opcode.INVOKE_STATIC_RANGE, GrokNames.QUOTA_CHIP)
+            check(implementation!!.instructions[0].opcode == Opcode.MOVE_OBJECT_FROM16) {
+                "Feed composer start does not match original smali: $this"
+            }
+            requireRegisters(0, 0, 21)
+            // v1 and v2 are assigned by the original code (indexes 1 and 5) before they are read.
+            addInstructions(
+                1,
+                """
+                    iget-object v1, v0, ${GrokNames.FEED_COMPOSER_LAMBDA}->e:${GrokNames.QUOTA_STATE}
+                    iget-object v2, v0, ${GrokNames.FEED_COMPOSER_LAMBDA}->f:Lkotlin/jvm/functions/Function1;
+                    invoke-static {v1, v2}, $CAPTURE
+                """,
+            )
         }
 
         // Library header: draw the chip before the Select button, inside its own replace group.
