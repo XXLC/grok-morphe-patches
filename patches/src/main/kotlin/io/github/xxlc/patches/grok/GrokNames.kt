@@ -198,4 +198,16 @@ internal object GrokNames {
     const val PLACEHOLDER_HOLD_METHOD = "i"
     const val PLACEHOLDER_HOLD_RECORD = "Lpa/a;"
     const val RETRY_FAILED_PLACEHOLDER_METHOD = "Z0"
+
+    const val QUOTA_STATE = "Ld8/l6;"
+    const val QUOTA_SURFACE = "Lra/h;"
+    const val QUOTA_CHIP_CLASS = "Ltb/a;"
+    const val QUOTA_CHIP = "${QUOTA_CHIP_CLASS}->f(${QUOTA_STATE}${QUOTA_SURFACE}Lkotlin/jvm/functions/Function1;Lzo/p;Ljo/o0;I)V"
+    const val LIGHTBOX_COMPOSER = "Lic/m;"
+    const val LIGHTBOX_COMPOSER_METHOD = "d"
+    const val FEED_COMPOSER_LAMBDA = "Lqb/u;"
+    const val LIBRARY_HEADER_ACTIONS = "Loj/a0;"
+    const val LIBRARY_HEADER_ACTIONS_METHOD = "o"
+    const val LIBRARY_SELECT_BUTTON_CLASS = "Lkc/c;"
+    const val LIBRARY_SELECTION_STATE_ACTIVE = "Ld8/l1;->a:Z"
 }
