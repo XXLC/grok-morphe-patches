@@ -7,9 +7,11 @@ import android.util.Log;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -32,19 +34,27 @@ public final class AutoRetry {
     private static final Map<Object, long[]> ATTEMPTS = new HashMap<>();
     private static final Runnable TICK = AutoRetry::tick;
 
-    private static WeakReference<Object> viewModel = new WeakReference<>(null);
+    /** Every post view model created so far; each keeps its own container, so all are tried. */
+    private static final List<WeakReference<Object>> VIEW_MODELS = new ArrayList<>();
     private static String retryMethodName;
     private static boolean tickScheduled;
 
     private AutoRetry() {
     }
 
-    /** Remembers the post view model whose retry method re-sends a held failed placeholder. */
+    /** Remembers a post view model whose retry method re-sends a held failed placeholder. */
     public static void attach(Object model, String methodName) {
         synchronized (AutoRetry.class) {
-            viewModel = new WeakReference<>(model);
+            Iterator<WeakReference<Object>> it = VIEW_MODELS.iterator();
+            while (it.hasNext()) {
+                if (it.next().get() == null) {
+                    it.remove();
+                }
+            }
+            VIEW_MODELS.add(new WeakReference<>(model));
             retryMethodName = methodName;
         }
+        Log.i(TAG, "attached view model, total " + VIEW_MODELS.size());
     }
 
     /** Called after Grok holds a failed placeholder. Queues it when the error is the busy error. */
@@ -72,6 +82,7 @@ public final class AutoRetry {
                 QUEUE.put(postId, now + delay);
                 scheduleTick(delay);
             }
+            Log.i(TAG, "queued " + postId + " attempt " + attempt + " in " + delay + " ms");
             Notify.autoRetry(attempt, MAX_ATTEMPTS, delay / 1000);
         } catch (Throwable t) {
             Log.w(TAG, "Could not queue retry", t);
@@ -88,7 +99,7 @@ public final class AutoRetry {
 
     private static void tick() {
         Object postId = null;
-        Object model;
+        List<Object> models = new ArrayList<>();
         String methodName;
         synchronized (AutoRetry.class) {
             tickScheduled = false;
@@ -110,32 +121,41 @@ public final class AutoRetry {
                 }
                 return;
             }
-            model = viewModel.get();
+            for (WeakReference<Object> ref : VIEW_MODELS) {
+                Object model = ref.get();
+                if (model != null) {
+                    models.add(model);
+                }
+            }
             methodName = retryMethodName;
             if (!QUEUE.isEmpty()) {
                 scheduleTick(GAP_MS);
             }
         }
-        retry(model, methodName, postId);
+        retry(models, methodName, postId);
     }
 
-    private static void retry(Object model, String methodName, Object postId) {
-        if (model == null || methodName == null) {
+    private static void retry(List<Object> models, String methodName, Object postId) {
+        Log.i(TAG, "retrying " + postId + " on " + models.size() + " view models");
+        if (methodName == null) {
             return;
         }
-        try {
-            for (Method method : model.getClass().getDeclaredMethods()) {
-                Class<?>[] types = method.getParameterTypes();
-                if (method.getName().equals(methodName) && types.length == 1
-                        && types[0].isInstance(postId)) {
-                    method.setAccessible(true);
-                    method.invoke(model, postId);
-                    return;
+        // Retry reads the view model's own container and does nothing when it has no held item for
+        // this post, so calling every instance is safe; only the screen that owns the item acts.
+        for (Object model : models) {
+            try {
+                for (Method method : model.getClass().getDeclaredMethods()) {
+                    Class<?>[] types = method.getParameterTypes();
+                    if (method.getName().equals(methodName) && types.length == 1
+                            && types[0].isInstance(postId)) {
+                        method.setAccessible(true);
+                        method.invoke(model, postId);
+                        break;
+                    }
                 }
+            } catch (Throwable t) {
+                Log.w(TAG, "Retry failed", t);
             }
-            Log.w(TAG, "Retry method not found: " + methodName);
-        } catch (Throwable t) {
-            Log.w(TAG, "Retry failed", t);
         }
     }
 }
