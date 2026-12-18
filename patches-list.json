@@ -1,7 +1,49 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.4.0-dev.1",
+  "version": "1.4.0-dev.2",
   "patches": [
+    {
+      "name": "Auto retry busy generations",
+      "description": "When Imagine fails with \"too many media generations in progress\", queue the failed request and retry it automatically through the app's own Retry action, one at a time with growing delays (up to 6 tries, then the Retry button stays for manual use). A short toast shows the delay. Not tested on a device.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "ai.x.grok",
+          "name": "Grok",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#000000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "1.2.65-release.00",
+              "versionCodes": {
+                "ARM64_V8A": 11265200,
+                "ARMEABI_V7A": 11265200,
+                "X86_64": 11265200,
+                "X86": 11265200
+              },
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "enabled",
+          "title": "Enable patch",
+          "description": "Applied by default when the patch is selected; turn off to skip its changes while keeping it selected.",
+          "required": true,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
     {
       "name": "Bypass license check",
       "description": "Skip the Pairip license check when Grok starts.",

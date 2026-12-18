@@ -1,3 +1,9 @@
+## [1.4.0-dev.2](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.1...v1.4.0-dev.2) (2026-12-18)
+
+### ✨ New Features
+
+* tự thử lại khi Imagine báo quá nhiều yêu cầu đang xử lý ([fb96b5c](https://github.com/XXLC/grok-morphe-patches/commit/fb96b5ca766776d80f026a9f103174f17f4886fb))
+
 ## [1.4.0-dev.1](https://github.com/XXLC/grok-morphe-patches/compare/v1.3.0...v1.4.0-dev.1) (2026-12-17)
 
 ### ✨ New Features
