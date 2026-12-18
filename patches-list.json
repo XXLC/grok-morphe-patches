@@ -1,11 +1,11 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.4.0-dev.7",
+  "version": "1.4.0",
   "patches": [
     {
       "name": "Auto retry busy generations",
       "description": "When Imagine fails with \"too many media generations in progress\", queue the failed request and retry it automatically through the app's own Retry action, one at a time with growing delays (up to 6 tries, then the Retry button stays for manual use). A short toast shows the delay. Not tested on a device.",
-      "default": true,
+      "default": false,
       "category": null,
       "compatiblePackages": [
         {
