@@ -36,7 +36,7 @@ private object PostHandlerConstructorFingerprint : Fingerprint(
 val autoRetryBusyPatch = bytecodePatch(
     name = "Auto retry busy generations",
     description = "When Imagine fails with \"too many media generations in progress\", queue the failed request and retry it automatically through the app's own Retry action, one at a time with growing delays (up to 6 tries, then the Retry button stays for manual use). A short toast shows the delay. Not tested on a device.",
-    default = true,
+    default = false,
 ) {
     compatibleWith(grokCompatibility)
     extendWith("extensions/extension.mpe")
