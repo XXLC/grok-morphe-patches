@@ -1,3 +1,9 @@
+## [1.4.0-dev.7](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.6...v1.4.0-dev.7) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* callback rỗng của chip quota trả giá trị đúng cho equals và hashCode ([06702d3](https://github.com/XXLC/grok-morphe-patches/commit/06702d3a7fed10fbc115b98bb27d52b4490ea938))
+
 ## [1.4.0-dev.6](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.5...v1.4.0-dev.6) (2026-12-18)
 
 ### 🐛 Bug Fixes
