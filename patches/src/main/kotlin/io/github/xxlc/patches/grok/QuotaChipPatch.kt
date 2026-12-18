@@ -1,6 +1,7 @@
 package io.github.xxlc.patches.grok
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
@@ -10,6 +11,24 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 
 private const val OBJECT = "Ljava/lang/Object;"
+
+// Builders of the usage state (`Ld8/l6;`) for the media viewer and the Imagine feed; they run for
+// every mode, unlike the chip itself.
+private object MediaQuotaStateFingerprint : Fingerprint(
+    definingClass = GrokNames.MEDIA_QUOTA_MAPPER,
+    name = GrokNames.MEDIA_QUOTA_MAPPER_METHOD,
+    isStatic = true,
+    returnType = GrokNames.QUOTA_STATE,
+    parameters = listOf(GrokNames.POST_STATE),
+)
+
+private object FeedQuotaStateFingerprint : Fingerprint(
+    definingClass = GrokNames.FEED_QUOTA_MAPPER,
+    name = GrokNames.FEED_QUOTA_MAPPER_METHOD,
+    isStatic = true,
+    returnType = GrokNames.QUOTA_STATE,
+    parameters = listOf(GrokNames.FEED_STATE),
+)
 
 // Media viewer (lightbox) composer: draws the usage chip with the `lightbox` surface.
 private object LightboxComposerFingerprint : Fingerprint(
@@ -52,6 +71,18 @@ val quotaChipPatch = bytecodePatch(
 
     execute {
         if (enabled != true) return@execute
+
+        // The usage state is built right before it is returned in v0; record it for the library header.
+        listOf(MediaQuotaStateFingerprint, FeedQuotaStateFingerprint).forEach { fingerprint ->
+            fingerprint.method.apply {
+                val constructorIndex = indexOfReference(Opcode.INVOKE_DIRECT_RANGE, GrokNames.QUOTA_STATE_CONSTRUCTOR)
+                requireRegisters(constructorIndex, 0, 1, 2, 3, 4, 5)
+                addInstruction(
+                    constructorIndex + 1,
+                    "invoke-static {v0}, Lio/github/xxlc/extension/grok/QuotaChip;->captureState(Ljava/lang/Object;)V",
+                )
+            }
+        }
 
         // Media viewer: capture the usage state on every composition (the chip call itself only runs in
         // video mode), then skip drawing the chip. The surrounding replace group (opened before and

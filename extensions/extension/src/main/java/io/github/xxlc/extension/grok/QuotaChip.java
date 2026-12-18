@@ -1,29 +1,75 @@
 package io.github.xxlc.extension.grok;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.Proxy;
+
 /**
- * Holds the latest Imagine usage state and its event callback, captured where Grok draws its usage
- * chip, so the library header can draw the same chip without owning that state.
+ * Holds the latest Imagine usage state and its event callback so the library header can draw
+ * Grok's usage chip without owning that state.
  */
 public final class QuotaChip {
     private static volatile Object state;
     private static volatile Object events;
+    private static Object noOpEvents;
 
     private QuotaChip() {
     }
 
-    public static void capture(Object usageState, Object eventCallback) {
-        if (usageState != null && eventCallback != null) {
+    /** Called with every usage state Grok builds (feed and media viewer), whichever mode is shown. */
+    public static void captureState(Object usageState) {
+        if (usageState != null) {
             state = usageState;
+        }
+    }
+
+    /** Called where Grok draws the chip, with the callback that handles taps on it. */
+    public static void capture(Object usageState, Object eventCallback) {
+        captureState(usageState);
+        if (eventCallback != null) {
             events = eventCallback;
         }
     }
 
-    /** Usage state, or null before any screen with the chip was composed. */
+    /** Usage state, or null before any usage state was built. */
     public static Object state() {
-        return events == null ? null : state;
+        return state;
     }
 
-    public static Object events() {
-        return events;
+    /** The captured event callback, or a no-op one when no chip was drawn yet. */
+    public static synchronized Object events() {
+        Object captured = events;
+        if (captured != null) {
+            return captured;
+        }
+        if (noOpEvents == null) {
+            try {
+                Class<?> function = Class.forName("kotlin.jvm.functions.Function1");
+                Object unit = unit();
+                InvocationHandler handler = (proxy, method, args) ->
+                        method.getName().equals("invoke") ? unit : null;
+                noOpEvents = Proxy.newProxyInstance(function.getClassLoader(), new Class<?>[] {function}, handler);
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+        return noOpEvents;
+    }
+
+    // kotlin.Unit is obfuscated in the app, so find its singleton by type.
+    private static Object unit() {
+        try {
+            Class<?> unit = Class.forName("kotlin.Unit");
+            for (Field field : unit.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) && field.getType() == unit) {
+                    field.setAccessible(true);
+                    return field.get(null);
+                }
+            }
+        } catch (Throwable ignored) {
+            // Fall back to null; callers of the chip callback ignore the result.
+        }
+        return null;
     }
 }
