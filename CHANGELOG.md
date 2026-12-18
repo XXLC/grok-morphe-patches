@@ -1,3 +1,9 @@
+## [1.4.0-dev.6](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.5...v1.4.0-dev.6) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* chụp trạng thái quota tại nơi dựng Ld8/l6 để chip thư viện hiện ở mọi chế độ ([98e01a7](https://github.com/XXLC/grok-morphe-patches/commit/98e01a7f00be630a7d95a24a104f278452e527de))
+
 ## [1.4.0-dev.5](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.4...v1.4.0-dev.5) (2026-12-18)
 
 ### 🐛 Bug Fixes
