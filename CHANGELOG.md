@@ -1,3 +1,9 @@
+## [1.4.0-dev.5](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.4...v1.4.0-dev.5) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* chụp trạng thái quota ngay đầu composer media và feed ([b323a23](https://github.com/XXLC/grok-morphe-patches/commit/b323a23f3d3ff7bf2b6c46dc02971499528d4d29))
+
 ## [1.4.0-dev.4](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0-dev.3...v1.4.0-dev.4) (2026-12-18)
 
 ### ✨ New Features
