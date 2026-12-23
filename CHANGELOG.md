@@ -1,3 +1,9 @@
+## [1.5.0-dev.5](https://github.com/XXLC/grok-morphe-patches/compare/v1.5.0-dev.4...v1.5.0-dev.5) (2026-12-23)
+
+### ✨ New Features
+
+* enable Auto retry busy generations by default after 1.2.66 device verification ([db64d4e](https://github.com/XXLC/grok-morphe-patches/commit/db64d4ef95fe1a5ee0f267521438c37bc735f077))
+
 ## [1.5.0-dev.4](https://github.com/XXLC/grok-morphe-patches/compare/v1.5.0-dev.3...v1.5.0-dev.4) (2026-12-23)
 
 ### 🐛 Bug Fixes
