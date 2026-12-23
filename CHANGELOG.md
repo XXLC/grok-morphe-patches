@@ -1,3 +1,9 @@
+## [1.5.0-dev.1](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0...v1.5.0-dev.1) (2026-12-23)
+
+### ✨ New Features
+
+* hỗ trợ Grok 1.2.66 và thêm 4 patch giao diện Imagine ([e4f1a6c](https://github.com/XXLC/grok-morphe-patches/commit/e4f1a6c5f4d17fcc6775ae1589504d6831d43735))
+
 ## [1.4.0](https://github.com/XXLC/grok-morphe-patches/compare/v1.3.0...v1.4.0) (2026-12-18)
 
 ### ✨ New Features
