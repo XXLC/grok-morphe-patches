@@ -44,23 +44,6 @@ private object ImagineFeedPromptBarFingerprint : Fingerprint(
     ),
 )
 
-private object LightboxPromptHostFingerprint : Fingerprint(
-    definingClass = GrokNames.LIGHTBOX_PROMPT_HOST_LAMBDA,
-    name = "invoke",
-    isStatic = false,
-    returnType = "Ljava/lang/Object;",
-    parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"),
-    filters = listOf(
-        fieldAccess(
-            definingClass = GrokNames.PROMPT_BAR_MODE_ENUM,
-            name = GrokNames.PROMPT_BAR_COLLAPSED_FIELD,
-            type = GrokNames.PROMPT_BAR_MODE_ENUM,
-            opcode = Opcode.SGET_OBJECT,
-        ),
-        methodCall(definingClass = GrokNames.LIGHTBOX_COMPOSER, name = GrokNames.LIGHTBOX_PROMPT_BAR_METHOD),
-    ),
-)
-
 private object LightboxPromptBarFingerprint : Fingerprint(
     definingClass = GrokNames.LIGHTBOX_COMPOSER,
     name = GrokNames.LIGHTBOX_PROMPT_BAR_METHOD,
@@ -122,10 +105,11 @@ private object PostEventDispatchFingerprint : Fingerprint(
 @Suppress("unused")
 val compactImaginePromptControlsPatch = bytecodePatch(
     name = "Compact Imagine prompt controls",
-    description = "Shrink the Imagine prompt bar Agent button to a compact circular icon and always show the Image/Video mode switch across Imagine feed, editor, and media viewer prompt bars. Not tested on a device.",
+    description = "Shrink the Imagine prompt bar Agent button to a compact circular icon and always show the Image/Video mode switch across Imagine feed and expanded media viewer prompt bars. Not tested on a device.",
     default = true,
 ) {
     compatibleWith(grokCompatibility)
+    dependsOn(allowImagePostVideoModePatch)
 
     val enabled by enabledOption(default = true)
     val compactAgentIcon by booleanOption(
@@ -178,24 +162,13 @@ val compactImaginePromptControlsPatch = bytecodePatch(
         }
 
         if (alwaysShowMediaTypeToggle == true) {
-            // Hook B1: Ljc/n;->invoke (classes3.dex, .registers 36)
-            LightboxPromptHostFingerprint.method.apply {
-                requireRegisterCount(36)
-                val collapsedIndex = indexOfReference(
-                    Opcode.SGET_OBJECT,
-                    "${GrokNames.PROMPT_BAR_MODE_ENUM}->${GrokNames.PROMPT_BAR_COLLAPSED_FIELD}:${GrokNames.PROMPT_BAR_MODE_ENUM}",
-                )
-                requireRegisters(collapsedIndex, 1)
-                replaceInstruction(
-                    collapsedIndex,
-                    "sget-object v1, ${GrokNames.PROMPT_BAR_MODE_ENUM}->${GrokNames.PROMPT_BAR_EXPANDED_FIELD}:${GrokNames.PROMPT_BAR_MODE_ENUM}",
-                )
-            }
-
-            // Hook B2: Lic/k;->e (classes3.dex, .registers 90; p24 = v84 isFocused)
+            // Hook B1: Lic/k;->e (classes3.dex, .registers 90)
+            // Leave Ljc/n;->invoke untouched so passive [<-] Media Viewer stays Collapsed (Lic/a;->a)
+            // with full-height media, no top settings chips, and no bottom thumbnail strip. In [X]
+            // Expanded editor mode (Lic/a;->b), synthesize a lightweight Ld8/gb carrier for Video
+            // posts (Ld8/lb) and fallback ImageEdit (Ld8/ib), keeping null as active-Agent sentinel.
             LightboxPromptBarFingerprint.method.apply {
                 requireRegisterCount(90)
-                val instructions = implementation!!.instructions
 
                 val newLicHIndex = indexOfReference(
                     Opcode.NEW_INSTANCE,
@@ -209,47 +182,6 @@ val compactImaginePromptControlsPatch = bytecodePatch(
                 requireRegisters(newLicHIndex + 10, 3, 21)
                 requireRegisters(initLicHIndex - 2, 2, 1)
 
-                val newTrailingIndex = indexOfReference(
-                    Opcode.NEW_INSTANCE,
-                    GrokNames.LIGHTBOX_TRAILING_ICONS_LAMBDA,
-                )
-                val afterExpandedLinesIndex = newTrailingIndex - 5
-                check(
-                    instructions[afterExpandedLinesIndex - 1].opcode == Opcode.MOVE_FROM16 &&
-                        instructions[afterExpandedLinesIndex].opcode == Opcode.GOTO &&
-                        instructions[afterExpandedLinesIndex + 1].opcode == Opcode.MOVE_FROM16,
-                ) {
-                    "Prompt bar maxLines gate does not match original smali: $this"
-                }
-                requireRegisters(afterExpandedLinesIndex - 1, 18, 20)
-                requireRegisters(afterExpandedLinesIndex + 1, 18, 5)
-
-                val topBarCallIndex = indexOfReference(
-                    Opcode.INVOKE_STATIC_RANGE,
-                    "${GrokNames.LIGHTBOX_COMPOSER}->${GrokNames.LIGHTBOX_TOP_OPTIONS_METHOD}(Lqb/k0;Lkotlin/jvm/functions/Function1;Lk8/k0;Lkotlin/jvm/functions/Function1;ZLqb/m1;${GrokNames.MEDIA_TYPE_ENUM}${GrokNames.BACKDROP_STATE}${GrokNames.MODIFIER}${GrokNames.COMPOSER}I)V",
-                )
-                val topBarGateIndex = topBarCallIndex - 35
-                check(instructions[topBarGateIndex].opcode == Opcode.IF_EQZ) {
-                    "Prompt bar top options gate does not match original smali: $this"
-                }
-                requireRegisters(topBarGateIndex, 2)
-
-                val expandedStripGateIndex = instructions.withIndex().single { (index, insn) ->
-                    index + 14 < instructions.size &&
-                        insn.opcode == Opcode.SGET_OBJECT &&
-                        (insn as? ReferenceInstruction)?.reference?.toString() ==
-                        "${GrokNames.PROMPT_BAR_MODE_ENUM}->${GrokNames.PROMPT_BAR_EXPANDED_FIELD}:${GrokNames.PROMPT_BAR_MODE_ENUM}" &&
-                        instructions[index + 10].opcode == Opcode.IF_EQZ &&
-                        (instructions[index + 14] as? ReferenceInstruction)?.reference?.toString() ==
-                        "Lkotlin/collections/CollectionsKt;->emptyList()Ljava/util/List;"
-                }.index
-                val stripAssignIndex = expandedStripGateIndex + 11
-                val emptyListCallIndex = expandedStripGateIndex + 14
-                requireRegisters(expandedStripGateIndex + 10, 1)
-                requireRegisters(stripAssignIndex, 42, 11)
-
-                // Apply bottom-to-top so earlier indices do not shift.
-                // 1) Synthesize lightweight Ld8/gb carrier for ImageEdit (Ld8/ib) and VideoPrompt (Ld8/lb).
                 addInstructionsWithLabels(
                     newLicHIndex,
                     """
@@ -275,37 +207,6 @@ val compactImaginePromptControlsPatch = bytecodePatch(
                         :have_carrier
                         nop
                     """,
-                )
-
-                // 2) Keep maxLines = 1 when unfocused even though prompt mode is Expanded.
-                addInstructionsWithLabels(
-                    afterExpandedLinesIndex,
-                    """
-                        if-nez v84, :keep_expanded_lines
-                        move/from16 v18, v5
-                        :keep_expanded_lines
-                        nop
-                    """,
-                )
-
-                // 3) Hide top settings chips (resolution/duration/aspect ratio) when unfocused.
-                addInstructionsAtControlFlowLabel(
-                    topBarGateIndex,
-                    """
-                        if-nez v84, :keep_top_bar_gate
-                        const/4 v2, 0x0
-                        :keep_top_bar_gate
-                        nop
-                    """,
-                )
-
-                // 4) Hide attached thumbnail strip when unfocused while keeping v43 = 1 for bottom toolbar.
-                addInstructionsWithLabels(
-                    stripAssignIndex,
-                    """
-                        if-eqz v84, :unfocused_empty_strip
-                    """,
-                    ExternalLabel("unfocused_empty_strip", emptyListCallIndex),
                 )
             }
 
