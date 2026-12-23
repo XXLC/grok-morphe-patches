@@ -88,7 +88,7 @@ private object SeekbarDisposeFingerprint : Fingerprint(
 @Suppress("unused")
 val videoSpeedPatch = bytecodePatch(
     name = "Video playback speed",
-    description = "Add a frosted-glass playback speed button (1x, 1.25x, 1.5x, 2x, 0.5x, 0.75x) to the left of the video progress bar in the Imagine media viewer, and reset playback speed to 1x when leaving the video viewer. Not tested on a device.",
+    description = "Add a frosted-glass playback speed button (1x, 1.25x, 1.5x, 2x, 0.5x, 0.75x) to the left of the video progress bar in the Imagine media viewer, and reset playback speed to 1x when leaving the video viewer.",
     default = true,
 ) {
     compatibleWith(grokCompatibility)

@@ -105,7 +105,7 @@ private object PostEventDispatchFingerprint : Fingerprint(
 @Suppress("unused")
 val compactImaginePromptControlsPatch = bytecodePatch(
     name = "Compact Imagine prompt controls",
-    description = "Shrink the Imagine prompt bar Agent button to a compact circular icon and always show the Image/Video mode switch across Imagine feed and expanded media viewer prompt bars. Not tested on a device.",
+    description = "Shrink the Imagine prompt bar Agent button to a compact circular icon and always show the Image/Video mode switch across Imagine feed and expanded media viewer prompt bars.",
     default = true,
 ) {
     compatibleWith(grokCompatibility)

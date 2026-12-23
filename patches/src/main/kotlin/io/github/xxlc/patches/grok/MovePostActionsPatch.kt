@@ -25,7 +25,7 @@ private object PostOverflowMenuFingerprint : Fingerprint(
 @Suppress("unused")
 val movePostActionsPatch = bytecodePatch(
     name = "Move post like and share to overflow menu",
-    description = "Move enabled Like (Heart) and Share buttons out of the primary Imagine post action bar and into the top section of the 3-dots overflow menu. Not tested on a device.",
+    description = "Move enabled Like (Heart) and Share buttons out of the primary Imagine post action bar and into the top section of the 3-dots overflow menu.",
     default = true,
 ) {
     compatibleWith(grokCompatibility)

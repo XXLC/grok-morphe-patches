@@ -226,7 +226,7 @@ private object PostPromptSubmitFingerprint : Fingerprint(
 @Suppress("unused")
 val forceMultiMediaImageModesPatch = bytecodePatch(
     name = "Unlock all image modes for single media",
-    description = "Always show all multi-media frame and reference modes (First frame, Intermediate frame, Last frame, Loop, Reference) in the 3-dots menu of an attached or viewed image in video creation, even when only one image is present. Not tested on a device.",
+    description = "Always show all multi-media frame and reference modes (First frame, Intermediate frame, Last frame, Loop, Reference) in the 3-dots menu of an attached or viewed image in video creation, even when only one image is present.",
     default = true,
 ) {
     compatibleWith(grokCompatibility)

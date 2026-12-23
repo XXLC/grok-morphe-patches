@@ -61,7 +61,7 @@ private const val CAPTURE = "Lio/github/xxlc/extension/grok/QuotaChip;->capture(
 @Suppress("unused")
 val quotaChipPatch = bytecodePatch(
     name = "Move usage quota chip",
-    description = "Show the Imagine usage chip (percent left) in the library header and hide it in the media viewer's prompt bar. The library chip uses the usage state of the last Imagine screen that was shown and does not update until one is shown again. Not tested on a device.",
+    description = "Show the Imagine usage chip (percent left) in the library header and hide it in the media viewer's prompt bar. The library chip uses the usage state of the last Imagine screen that was shown and does not update until one is shown again.",
     default = true,
 ) {
     compatibleWith(grokCompatibility)
