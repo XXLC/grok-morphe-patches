@@ -1,3 +1,9 @@
+## [1.5.0-dev.2](https://github.com/XXLC/grok-morphe-patches/compare/v1.5.0-dev.1...v1.5.0-dev.2) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* keep passive media viewer prompt collapsed and unlock single-media video modes ([ce26962](https://github.com/XXLC/grok-morphe-patches/commit/ce2696254f0d9ee76539b036cfcf9d65ea023ae3))
+
 ## [1.5.0-dev.1](https://github.com/XXLC/grok-morphe-patches/compare/v1.4.0...v1.5.0-dev.1) (2026-12-23)
 
 ### ✨ New Features

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.5.0-dev.1",
+  "version": "1.5.0-dev.2",
   "patches": [
     {
       "name": "Auto retry busy generations",
@@ -78,7 +78,7 @@
     },
     {
       "name": "Compact Imagine prompt controls",
-      "description": "Shrink the Imagine prompt bar Agent button to a compact circular icon and always show the Image/Video mode switch across Imagine feed, editor, and media viewer prompt bars. Not tested on a device.",
+      "description": "Shrink the Imagine prompt bar Agent button to a compact circular icon and always show the Image/Video mode switch across Imagine feed and expanded media viewer prompt bars. Not tested on a device.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -768,7 +768,7 @@
     },
     {
       "name": "Unlock all image modes for single media",
-      "description": "Always show all multi-media frame and reference modes (First frame, Intermediate frame, Last frame, Loop, Reference) in the 3-dots menu of an attached image in video creation, even when only one image is present. Not tested on a device.",
+      "description": "Always show all multi-media frame and reference modes (First frame, Intermediate frame, Last frame, Loop, Reference) in the 3-dots menu of an attached or viewed image in video creation, even when only one image is present. Not tested on a device.",
       "default": true,
       "category": null,
       "compatiblePackages": [
