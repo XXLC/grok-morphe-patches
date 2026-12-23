@@ -4,7 +4,7 @@ Patches by XXLC for Grok Android, compatible with Morphe Manager.
 
 ## Supported app
 
-Supports only `ai.x.grok` **1.2.65-release.00**, versionCode **11265200**,
+Supports only `ai.x.grok` **1.2.66-release.00**, versionCode **11266200**,
 APKMirror **`.apkm`** input, on Android 10 (API 29) or higher.
 
 ## Install with Morphe Manager
@@ -24,7 +24,11 @@ Select the supported app file and apply the patches.
 | Download best video quality | Select the best video URL already supplied by the server, preserving caption/music overlays and falling back to the original URL when needed. Images are unchanged. Not tested on a device. | Enabled |
 | Download file names | Use `Grok_yyyyMMdd_HHmmss_SSS_sequence` names for downloaded images/videos, preserving extensions and existing deduplication. Not tested on a device. | Enabled |
 | Download folders | Save every download, from inside a post and from the library, to `Download/Grok/Pictures` (images), `Download/Grok/Videos` (videos) or `Download/Grok` (other files), using the MediaStore Downloads collection (or the public Download directory before Android 10). Without this patch, library downloads land in the root `Download` folder. Includes the media viewer, GrokBot image saves and DownloadManager saves. Not tested on a device. | Enabled |
-| Copy prompt | Add a post menu item with the app's copy icon that copies the current media prompt; it is shown only for finished, non-moderated media (not while generation is loading, failed or moderated, so Retry stays visible) and hidden when the prompt is empty. No seed field was found in the 1.2.65 model. Not tested on a device. | Enabled |
+| Copy prompt | Add a post menu item with the app's copy icon that copies the current media prompt; it is shown only for finished, non-moderated media (not while generation is loading, failed or moderated, so Retry stays visible) and hidden when the prompt is empty. No seed field was found in the 1.2.66 model. Not tested on a device. | Enabled |
+| Move post like and share to overflow menu | Move the Like (Heart) and Share buttons out of the primary Imagine post action bar and into the top section of the 3-dots overflow menu. Not tested on a device. | Enabled |
+| Video playback speed | Add a frosted-glass playback speed button (cycling `1x`, `1.25x`, `1.5x`, `2x`, `0.5x`, `0.75x`) to the left of the video progress bar in the Imagine media viewer, shrinking the progress bar horizontally so both sit on one row, and reset the shared video player back to `1x` when leaving the video viewer. Not tested on a device. | Enabled |
+| Compact Imagine prompt controls | Shrink the Imagine prompt bar Agent button to a compact 36dp circular icon button and always show the Image/Video mode switch across the Imagine feed, editor, and media viewer prompt bars (including unfocused states, video posts, and active Agent mode). Exposes separate patch-time options for the icon-only Agent button and the always-visible Image/Video switch. Not tested on a device. | Enabled |
+| Unlock all image modes for single media | Always show all five multi-media frame and reference modes (`First frame`, `Intermediate frame`, `Last frame`, `Loop`, `Reference`) in the 3-dots menu of an attached or viewed image in video creation, even when only one image is present, and route single-image `Reference` selections through the multi-reference R2V pipeline with unlocked aspect-ratio chips. Not tested on a device. | Enabled |
 | Retry moderated generations | Show the app's own Retry button next to Copy prompt and Dismiss on moderated Imagine image-edit and generation error screens, re-sending the stored request through Grok's built-in retry flow. Server-side moderation is unchanged, so a retried request can be moderated again. Not tested on a device. | Enabled |
 | Auto retry busy generations | When Imagine fails with "too many media generations in progress" (`ConcurrencyLimitException`), queue the failed request and retry it through the app's own Retry action, one at a time with growing delays (5 s, 10 s, 20 s, 40 s, then 60 s, up to 6 tries per generation, forgotten after 10 minutes without a failure). A toast shows the delay. After the last try the Retry button stays for manual use. Works only while the app keeps failed generations on screen (Grok's `android_imagine_failed_placeholder_hold` flag) and the post screen has been opened since launch. Not tested on a device. | Disabled |
 | Move usage quota chip | Show the Imagine usage chip (percent left, with Grok's own usage popup) in the library header, left of the Select button, and hide it in the media viewer's prompt bar. The Imagine feed keeps its chip. The library chip reuses the usage state of the last feed or media screen that was shown, so it appears only after one of them was shown since launch and does not refresh until one is shown again. Checked on a phone with 1.2.65: the chip appears in the library header as soon as the library opens and is gone from the media viewer's prompt bar. | Enabled |
@@ -45,6 +49,18 @@ prepared for download, not completed downloads.
 
 ## Verification
 
+- For `1.2.66-release.00` (versionCode `11266200`), all 16 existing patches were
+  re-mapped from 1.2.65 and 4 new Imagine UI patches (`Move post like and share
+  to overflow menu`, `Video playback speed`, `Compact Imagine prompt controls`,
+  and `Unlock all image modes for single media`) were added by static review of
+  decoded `1.2.66` DEX bytecode and resources. An offline `dexlib2`/`smali`
+  harness compiled every injected smali block against the 1.2.66 method
+  signatures, verified unchanged register counts, round-tripped every modified
+  class through `DexPool` binary encoding (including both forward and reverse
+  multi-patch application orders on shared methods), and checked every type,
+  field and method reference against the 1.2.66 DEX files and Java 11 extension
+  classes. The `1.2.66` patch bundle has not yet been built in GitHub Actions CI
+  or tested on a device.
 - For `1.2.65-release.00` (versionCode `11265200`), the targets were re-mapped
   from 1.2.62 by static review of decoded smali and resources. The maintainer
   then built the patches (commit `ac85616`), applied them to the 1.2.65 `.apkm`
@@ -110,14 +126,24 @@ prepared for download, not completed downloads.
   initialize before the app calls its setter.
 - Hide upgrade prompts changes Compose rendering and does not unlock paid
   features or alter server limits. Other upgrade surfaces remain available. In
-  1.2.65, a second `AnimatedContent` surface in the Imagine view reads
-  `Ld8/c5;->H:Ld8/qb;`, a usage-limit card that mixes reset-time notices with
+  1.2.66, a second `AnimatedContent` surface in the Imagine view reads
+  `Ld8/c5;->I:Ld8/pb;`, a usage-limit card that mixes reset-time notices with
   upgrade actions; it is left untouched so quota information stays visible.
 - Ignore Team/Org Imagine lock only overrides the synchronous check
-  (`Lo/q0;->m()Z`). The reactive `Flow<Boolean>` stored in `Lo/q0;->d`
-  computes the same Team/Org flags without going through `j()Z`, so reactive UI
+  (`Loa0/c;->l()Z`). The reactive `Flow<Boolean>` stored on `Loa0/c;`
+  computes the same Team/Org flags without going through `l()Z`, so reactive UI
   observers on a Team/Org account may still hide Imagine entry points when state
   updates.
+- Video playback speed stores the selected speed in the active Imagine media
+  viewer composition (staying active across video-to-video swipes in the viewer)
+  and resets Grok's Activity-wide `ExoPlayer` singleton to `1x` when the viewer's
+  video seekbar disposes.
+- Compact Imagine prompt controls switches a video post container to its parent
+  or sibling image item when `Image` is tapped on a video post; standalone video
+  containers with no image item remain on `Video`.
+- Unlock all image modes for single media routes single-image `Reference`
+  selections through Grok's R2V submission path; actual generation behavior
+  remains subject to xAI's server-side validation.
 - Skip delete confirmation schedules the existing confirm and dismiss callbacks
   as a Compose side effect after the dialog group is composed. The first
   1.1.0-dev.1 build invoked them during composition and did not work on a device;
