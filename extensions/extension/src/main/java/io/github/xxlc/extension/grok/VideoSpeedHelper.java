@@ -1,13 +1,18 @@
 package io.github.xxlc.extension.grok;
 
+import java.lang.ref.WeakReference;
+import java.util.WeakHashMap;
+
 /**
- * Playback speed cycling and label formatting for the Imagine media viewer speed pill.
- * Order starts at 1x so common faster speeds (1.25x, 1.5x, 2x) are 1-3 taps away,
- * followed by slow-motion speeds (0.5x, 0.75x) and back to 1x.
+ * Playback speed cycling, label formatting, and active-seekbar ownership tracking for the
+ * Imagine media viewer speed pill. Order starts at 1x so common faster speeds (1.25x, 1.5x, 2x)
+ * are 1-3 taps away, followed by slow-motion speeds (0.5x, 0.75x) and back to 1x.
  */
 public final class VideoSpeedHelper {
     private static final float[] SPEEDS = {1.0f, 1.25f, 1.5f, 2.0f, 0.5f, 0.75f};
     private static final String[] LABELS = {"1x", "1.25x", "1.5x", "2x", "0.5x", "0.75x"};
+    private static final WeakHashMap<Object, Integer> LIVE_CONTROLLERS = new WeakHashMap<>();
+    private static WeakReference<Object> latestControllerRef;
 
     private VideoSpeedHelper() {}
 
@@ -33,6 +38,36 @@ public final class VideoSpeedHelper {
             }
         }
         return "1x";
+    }
+
+    public static synchronized void syncActive(Object controller, float speed) {
+        latestControllerRef = controller != null ? new WeakReference<>(controller) : null;
+    }
+
+    public static synchronized void onSeekbarRemembered(Object controller) {
+        if (controller != null) {
+            Integer prev = LIVE_CONTROLLERS.get(controller);
+            LIVE_CONTROLLERS.put(controller, prev == null ? 1 : prev + 1);
+        }
+    }
+
+    public static synchronized boolean shouldResetOnDispose(Object controller) {
+        if (controller != null) {
+            Integer prev = LIVE_CONTROLLERS.get(controller);
+            if (prev != null) {
+                if (prev <= 1) {
+                    LIVE_CONTROLLERS.remove(controller);
+                } else {
+                    LIVE_CONTROLLERS.put(controller, prev - 1);
+                }
+            }
+        }
+        Object latest = latestControllerRef != null ? latestControllerRef.get() : null;
+        if (latest == controller) {
+            latestControllerRef = null;
+            latest = null;
+        }
+        return LIVE_CONTROLLERS.isEmpty() && latest == null;
     }
 
     private static int indexOfLabel(String label) {

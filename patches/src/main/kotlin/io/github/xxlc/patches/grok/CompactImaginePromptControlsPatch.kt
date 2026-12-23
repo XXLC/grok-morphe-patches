@@ -344,13 +344,37 @@ val compactImaginePromptControlsPatch = bytecodePatch(
                         invoke-static {v1}, ${GrokNames.POST_MENU}->U(${GrokNames.POST_STATE})${GrokNames.VIDEO_POST}
                         move-result-object v4
                         if-eqz v4, :update_r
-                        invoke-static {v1, v4}, ${GrokNames.POST_MENU}->A0(${GrokNames.POST_STATE}${GrokNames.MEDIA})${GrokNames.PARENT_IMAGE_PAIR}
-                        move-result-object v5
-                        if-eqz v5, :scan_container
-                        iget-object v5, v5, ${GrokNames.PARENT_IMAGE_PAIR}->b:${GrokNames.IMAGE_POST}
-                        if-nez v5, :select_image
-                        :scan_container
                         const/4 v5, 0x0
+                        const/4 v9, 0x0
+                        invoke-static {v1, v4}, ${GrokNames.POST_MENU}->A0(${GrokNames.POST_STATE}${GrokNames.MEDIA})${GrokNames.PARENT_IMAGE_PAIR}
+                        move-result-object v7
+                        if-eqz v7, :resolve_r2v_ref
+                        iget-object v5, v7, ${GrokNames.PARENT_IMAGE_PAIR}->b:${GrokNames.IMAGE_POST}
+                        if-nez v5, :select_image
+                        iget-object v7, v7, ${GrokNames.PARENT_IMAGE_PAIR}->a:${GrokNames.VIDEO_PARENT_REF}
+                        if-eqz v7, :resolve_r2v_ref
+                        invoke-interface {v7}, ${GrokNames.VIDEO_PARENT_REF}->b()Ljava/lang/String;
+                        move-result-object v9
+                        :resolve_r2v_ref
+                        if-nez v9, :scan_container
+                        invoke-virtual {v4}, ${GrokNames.VIDEO_POST}->s()Ljava/util/List;
+                        move-result-object v7
+                        invoke-interface {v7}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+                        move-result-object v7
+                        :loop_refs
+                        invoke-interface {v7}, Ljava/util/Iterator;->hasNext()Z
+                        move-result v8
+                        if-eqz v8, :scan_container
+                        invoke-interface {v7}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+                        move-result-object v8
+                        check-cast v8, ${GrokNames.VIDEO_INPUT_ITEM}
+                        invoke-virtual {v8}, ${GrokNames.VIDEO_INPUT_ITEM}->a()Z
+                        move-result v10
+                        if-nez v10, :loop_refs
+                        iget-object v8, v8, ${GrokNames.VIDEO_INPUT_ITEM}->a:Ljava/lang/String;
+                        if-eqz v8, :loop_refs
+                        move-object v9, v8
+                        :scan_container
                         invoke-virtual {v3}, ${GrokNames.CURRENT_POST}
                         move-result-object v6
                         if-eqz v6, :check_image
@@ -366,11 +390,28 @@ val compactImaginePromptControlsPatch = bytecodePatch(
                         move-result-object v7
                         instance-of v8, v7, ${GrokNames.IMAGE_POST}
                         if-eqz v8, :loop_media
+                        check-cast v7, ${GrokNames.IMAGE_POST}
+                        if-nez v5, :have_first_fallback
                         move-object v5, v7
-                        check-cast v5, ${GrokNames.IMAGE_POST}
-                        goto :loop_media
+                        :have_first_fallback
+                        if-eqz v9, :select_image
+                        iget-object v8, v7, ${GrokNames.IMAGE_POST}->q:Ljava/lang/String;
+                        invoke-static {v9, v8}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
+                        move-result v8
+                        if-eqz v8, :match_post_id
+                        move-object v5, v7
+                        goto :select_image
+                        :match_post_id
+                        iget-object v8, v7, ${GrokNames.IMAGE_POST}->c:${GrokNames.MEDIA_ID}
+                        invoke-virtual {v8}, ${GrokNames.MEDIA_ID}->getValue()Ljava/lang/String;
+                        move-result-object v8
+                        invoke-static {v9, v8}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
+                        move-result v8
+                        if-eqz v8, :loop_media
+                        move-object v5, v7
+                        goto :select_image
                         :check_image
-                        if-eqz v5, :update_r
+                        if-eqz v5, :done_s8
                         :select_image
                         iget-object v5, v5, ${GrokNames.IMAGE_POST}->c:${GrokNames.MEDIA_ID}
                         invoke-virtual {v3, v5}, ${GrokNames.POST_HANDLER}->L1(${GrokNames.MEDIA_ID})V

@@ -6,50 +6,49 @@ import java.util.List;
 
 /**
  * Transfers enabled Heart (Like/Unlike) and Share actions stripped from the primary
- * Imagine post action pill into the 3-dots overflow sheet without duplicating Grok's
- * visibility/moderation rules or using reflection.
+ * Imagine post action pill into the 3-dots overflow sheet without retaining post state
+ * across calls or reusing stale cached actions.
  */
 public final class OverflowActionsHelper {
-    private static final class Entry {
-        final Object postState;
-        final List<Object> actions;
-
-        Entry(Object postState, List<Object> actions) {
-            this.postState = postState;
-            this.actions = actions;
-        }
-    }
-
-    private static final ThreadLocal<Entry> LAST = new ThreadLocal<>();
+    private static final ThreadLocal<List<Object>> COLLECTING = new ThreadLocal<>();
 
     private OverflowActionsHelper() {}
 
-    public static void record(Object postState, Object heartAction, Object shareAction) {
-        List<Object> list;
+    public static void beginCollect() {
+        COLLECTING.set(Collections.emptyList());
+    }
+
+    public static void record(Object heartAction, Object shareAction) {
+        if (COLLECTING.get() == null) {
+            return;
+        }
         if (heartAction == null && shareAction == null) {
-            list = Collections.emptyList();
-        } else {
-            list = new ArrayList<>(2);
-            if (heartAction != null) {
-                list.add(heartAction);
-            }
-            if (shareAction != null) {
-                list.add(shareAction);
-            }
+            COLLECTING.set(Collections.emptyList());
+            return;
         }
-        LAST.set(new Entry(postState, list));
+        List<Object> list = new ArrayList<>(2);
+        if (heartAction != null) {
+            list.add(heartAction);
+        }
+        if (shareAction != null) {
+            list.add(shareAction);
+        }
+        COLLECTING.set(list);
     }
 
-    public static boolean hasCached(Object postState) {
-        Entry entry = LAST.get();
-        return entry != null && entry.postState == postState;
+    public static List<Object> finishCollect() {
+        List<Object> list = COLLECTING.get();
+        COLLECTING.remove();
+        return (list == null || list.isEmpty()) ? null : list;
     }
 
-    public static List<Object> getMovedActions(Object postState) {
-        Entry entry = LAST.get();
-        if (entry == null || entry.postState != postState || entry.actions.isEmpty()) {
-            return null;
+    public static List<Object> prependSection(List<Object> sections, Object movedSection) {
+        if (movedSection == null) {
+            return sections;
         }
-        return entry.actions;
+        List<Object> out = new ArrayList<>(sections.size() + 1);
+        out.add(movedSection);
+        out.addAll(sections);
+        return out;
     }
 }

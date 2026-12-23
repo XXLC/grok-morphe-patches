@@ -25,8 +25,8 @@ Select the supported app file and apply the patches.
 | Download file names | Use `Grok_yyyyMMdd_HHmmss_SSS_sequence` names for downloaded images/videos, preserving extensions and existing deduplication. Not tested on a device. | Enabled |
 | Download folders | Save every download, from inside a post and from the library, to `Download/Grok/Pictures` (images), `Download/Grok/Videos` (videos) or `Download/Grok` (other files), using the MediaStore Downloads collection (or the public Download directory before Android 10). Without this patch, library downloads land in the root `Download` folder. Includes the media viewer, GrokBot image saves and DownloadManager saves. Not tested on a device. | Enabled |
 | Copy prompt | Add a post menu item with the app's copy icon that copies the current media prompt; it is shown only for finished, non-moderated media (not while generation is loading, failed or moderated, so Retry stays visible) and hidden when the prompt is empty. No seed field was found in the 1.2.66 model. Not tested on a device. | Enabled |
-| Move post like and share to overflow menu | Move the Like (Heart) and Share buttons out of the primary Imagine post action bar and into the top section of the 3-dots overflow menu. Not tested on a device. | Enabled |
-| Video playback speed | Add a frosted-glass playback speed button (cycling `1x`, `1.25x`, `1.5x`, `2x`, `0.5x`, `0.75x`) to the left of the video progress bar in the Imagine media viewer, shrinking the progress bar horizontally so both sit on one row, and reset the shared video player back to `1x` when leaving the video viewer. Not tested on a device. | Enabled |
+| Move post like and share to overflow menu | Move enabled Like (Heart) and Share buttons out of the primary Imagine post action bar and into the top section of the 3-dots overflow menu (leaving disabled slots in place). Not tested on a device. | Enabled |
+| Video playback speed | Add a frosted-glass playback speed button (cycling `1x`, `1.25x`, `1.5x`, `2x`, `0.5x`, `0.75x`) to the left of the video progress bar in the Imagine media viewer, shrinking the progress bar horizontally so both sit on one row, preserve the selected speed across video-to-video swipes, and reset the shared video player back to `1x` when the last active video seekbar disposes. Not tested on a device. | Enabled |
 | Compact Imagine prompt controls | Shrink the Imagine prompt bar Agent button to a compact 36dp circular icon button and always show the Image/Video mode switch across the Imagine feed (including unfocused states) and the expanded media viewer prompt editor (including video posts, uploaded/library photos, and active Agent mode), while keeping the passive media viewer prompt pill collapsed so generated media keeps its full height. Exposes separate patch-time options for the icon-only Agent button and the always-visible Image/Video switch. Not tested on a device. | Enabled |
 | Unlock all image modes for single media | Always show all five multi-media frame and reference modes (`First frame`, `Intermediate frame`, `Last frame`, `Loop`, `Reference`) in the 3-dots menu of an attached or viewed image in video creation, even when only one image is present, unlock aspect-ratio chips for single-image `Reference` across the Imagine feed and media viewer, and route single-image `Last frame`, `Loop`, `Intermediate frame`, `Reference`, and uploaded-photo submissions through Grok's multi-frame/R2V submission pipelines. Not tested on a device. | Enabled |
 | Retry moderated generations | Show the app's own Retry button next to Copy prompt and Dismiss on moderated Imagine image-edit and generation error screens, re-sending the stored request through Grok's built-in retry flow. Server-side moderation is unchanged, so a retried request can be moderated again. Not tested on a device. | Enabled |
@@ -59,11 +59,12 @@ prepared for download, not completed downloads.
   icon-only Agent button were confirmed working, while `Compact Imagine prompt
   controls` forced the passive media viewer prompt bar open and `Unlock all
   image modes for single media` did not unlock all single-image modes on device.
-  Those two patches were revised against the `1.2.66` bytecode and re-verified
-  offline with the `dexlib2`/`smali` `DexPool` round-trip and reference harness
-  (including both forward and reverse multi-patch application orders on shared
-  methods); the revised hooks have not yet been built in CI or re-tested on a
-  device.
+  Those two patches, together with overflow-menu action freshness/retention and
+  video-swipe playback-speed reset guards, were revised against the `1.2.66`
+  bytecode and re-verified offline with the `dexlib2`/`smali` `DexPool`
+  round-trip and reference harness (including both forward and reverse
+  multi-patch application orders on shared methods); the revised hooks have not
+  yet been re-tested on a device.
 - For `1.2.65-release.00` (versionCode `11265200`), the targets were re-mapped
   from 1.2.62 by static review of decoded smali and resources. The maintainer
   then built the patches (commit `ac85616`), applied them to the 1.2.65 `.apkm`

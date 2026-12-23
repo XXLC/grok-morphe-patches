@@ -1,6 +1,7 @@
 package io.github.xxlc.patches.grok
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
@@ -57,6 +58,18 @@ private object LightboxBottomControlsFingerprint : Fingerprint(
     filters = listOf(
         literal(GrokNames.LIGHTBOX_SEEKBAR_GROUP_KEY),
         methodCall(definingClass = GrokNames.LIGHTBOX_CONTROLS, name = GrokNames.LIGHTBOX_SEEKBAR_METHOD, returnType = "V"),
+    ),
+)
+
+private object SeekbarEffectFingerprint : Fingerprint(
+    definingClass = GrokNames.SEEKBAR_EFFECT_LAMBDA,
+    name = "invoke",
+    isStatic = false,
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;"),
+    filters = listOf(
+        fieldAccess(definingClass = GrokNames.SEEKBAR_EFFECT_LAMBDA, name = "b", type = GrokNames.VIDEO_CONTROLLER, opcode = Opcode.IGET_OBJECT),
+        methodCall(definingClass = GrokNames.SEEKBAR_DISPOSE_RESULT, name = "<init>"),
     ),
 )
 
@@ -181,6 +194,7 @@ val videoSpeedPatch = bytecodePatch(
                     check-cast v2, Ljava/lang/String;
                     invoke-static {v2}, $SPEED_HELPER->nextSpeed(Ljava/lang/String;)F
                     move-result v3
+                    invoke-static {v0, v3}, $SPEED_HELPER->syncActive(Ljava/lang/Object;F)V
                     invoke-virtual {v0}, ${GrokNames.VIDEO_CONTROLLER}->b()Landroidx/media3/exoplayer/ExoPlayer;
                     move-result-object v0
                     new-instance v4, ${GrokNames.MEDIA3_PLAYBACK_PARAMS}
@@ -256,6 +270,7 @@ val videoSpeedPatch = bytecodePatch(
                     check-cast v13, Ljava/lang/String;
                     invoke-static {v13}, $SPEED_HELPER->parseSpeed(Ljava/lang/String;)F
                     move-result v1
+                    invoke-static {v7, v1}, $SPEED_HELPER->syncActive(Ljava/lang/Object;F)V
                     invoke-virtual {v7}, ${GrokNames.VIDEO_CONTROLLER}->b()Landroidx/media3/exoplayer/ExoPlayer;
                     move-result-object v2
                     invoke-interface {v2}, ${GrokNames.MEDIA3_PLAYER}->c()${GrokNames.MEDIA3_PLAYBACK_PARAMS}
@@ -356,7 +371,29 @@ val videoSpeedPatch = bytecodePatch(
             )
         }
 
-        // 4. Reset the Activity-wide ExoPlayer singleton back to 1.0x when Ljc/e;->B's DisposableEffect (a == 1) disposes.
+        // 4. Track live Ljc/e;->B DisposableEffect registrations (a == 1) so outgoing seekbar
+        //    disposals during video-to-video swipes never clobber the active video's selected speed.
+        SeekbarEffectFingerprint.method.apply {
+            requireRegisterCount(5)
+            val instructions = implementation!!.instructions
+            val firstReturnIndex = instructions.indexOfFirst { it.opcode == Opcode.RETURN_OBJECT }
+            check(
+                firstReturnIndex >= 5 &&
+                    instructions[firstReturnIndex - 5].opcode == Opcode.CONST_4,
+            ) {
+                "Lightbox seekbar DisposableEffect registration does not match original smali: $this"
+            }
+            requireRegisters(firstReturnIndex - 4, 1, 3)
+            requireRegisters(firstReturnIndex, 4)
+
+            addInstruction(
+                firstReturnIndex,
+                "invoke-static {v1}, $SPEED_HELPER->onSeekbarRemembered(Ljava/lang/Object;)V",
+            )
+        }
+
+        // 5. Reset the Activity-wide ExoPlayer singleton back to 1.0x when the last active
+        //    Ljc/e;->B DisposableEffect (a == 1) disposes without a replacement video seekbar.
         SeekbarDisposeFingerprint.method.apply {
             requireRegisterCount(5)
             val controllerLoadIndex = indexOfReference(
@@ -372,10 +409,15 @@ val videoSpeedPatch = bytecodePatch(
             addInstructionsAtControlFlowLabel(
                 firstReturnIndex,
                 """
+                    invoke-static {v3}, $SPEED_HELPER->shouldResetOnDispose(Ljava/lang/Object;)Z
+                    move-result v0
+                    if-eqz v0, :skip_speed_reset
                     invoke-virtual {v3}, ${GrokNames.VIDEO_CONTROLLER}->b()Landroidx/media3/exoplayer/ExoPlayer;
                     move-result-object v0
                     sget-object v1, ${GrokNames.MEDIA3_PLAYBACK_PARAMS}->d:${GrokNames.MEDIA3_PLAYBACK_PARAMS}
                     invoke-interface {v0, v1}, ${GrokNames.MEDIA3_PLAYER}->b(${GrokNames.MEDIA3_PLAYBACK_PARAMS})V
+                    :skip_speed_reset
+                    nop
                 """,
             )
         }
