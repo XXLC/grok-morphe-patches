@@ -403,7 +403,7 @@ val compactImaginePromptControlsPatch = bytecodePatch(
                         goto :select_image
                         :match_post_id
                         iget-object v8, v7, ${GrokNames.IMAGE_POST}->c:${GrokNames.MEDIA_ID}
-                        invoke-virtual {v8}, ${GrokNames.MEDIA_ID}->getValue()Ljava/lang/String;
+                        invoke-interface {v8}, ${GrokNames.MEDIA_ID}->getValue()Ljava/lang/String;
                         move-result-object v8
                         invoke-static {v9, v8}, Lkotlin/jvm/internal/Intrinsics;->areEqual(Ljava/lang/Object;Ljava/lang/Object;)Z
                         move-result v8

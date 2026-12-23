@@ -18,8 +18,8 @@ private object PostPromptFacetFingerprint : Fingerprint(
     returnType = GrokNames.POST_PROMPT_FACET_BASE,
     parameters = listOf(GrokNames.POST_STATE),
     filters = listOf(
-        methodCall(definingClass = GrokNames.COMBINED_PROMPT_FACET, name = "<init>"),
         methodCall(definingClass = GrokNames.POST_MENU, name = "H"),
+        methodCall(definingClass = GrokNames.COMBINED_PROMPT_FACET, name = "<init>"),
     ),
 )
 
