@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.5.0-dev.2",
+  "version": "1.5.0-dev.3",
   "patches": [
     {
       "name": "Auto retry busy generations",
@@ -558,7 +558,7 @@
     },
     {
       "name": "Move post like and share to overflow menu",
-      "description": "Move the Like (Heart) and Share buttons out of the primary Imagine post action bar and into the top section of the 3-dots overflow menu. Not tested on a device.",
+      "description": "Move enabled Like (Heart) and Share buttons out of the primary Imagine post action bar and into the top section of the 3-dots overflow menu. Not tested on a device.",
       "default": true,
       "category": null,
       "compatiblePackages": [
