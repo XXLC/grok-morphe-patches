@@ -1,3 +1,9 @@
+## [1.5.0-dev.4](https://github.com/XXLC/grok-morphe-patches/compare/v1.5.0-dev.3...v1.5.0-dev.4) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* order PostPromptFacetFingerprint filters sequentially and use invoke-interface on MediaId ([8d5a50e](https://github.com/XXLC/grok-morphe-patches/commit/8d5a50e2db0618e32dad399d69903d8f871c075b))
+
 ## [1.5.0-dev.3](https://github.com/XXLC/grok-morphe-patches/compare/v1.5.0-dev.2...v1.5.0-dev.3) (2026-12-23)
 
 ### 🐛 Bug Fixes

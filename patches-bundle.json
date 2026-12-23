@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-23T19:20:38",
-  "description": "## [1.5.0-dev.3](https://github.com/XXLC/grok-morphe-patches/compare/v1.5.0-dev.2...v1.5.0-dev.3) (2026-12-23)\n\n### 🐛 Bug Fixes\n\n* address overflow menu, video swipe speed, and sibling image selection edge cases ([737d5a4](https://github.com/XXLC/grok-morphe-patches/commit/737d5a4699cdadd5248c47173745cb91284d70a3))",
-  "download_url": "https://github.com/XXLC/grok-morphe-patches/releases/download/v1.5.0-dev.3/patches-1.5.0-dev.3.mpp",
+  "created_at": "2026-12-23T19:25:12",
+  "description": "## [1.5.0-dev.4](https://github.com/XXLC/grok-morphe-patches/compare/v1.5.0-dev.3...v1.5.0-dev.4) (2026-12-23)\n\n### 🐛 Bug Fixes\n\n* order PostPromptFacetFingerprint filters sequentially and use invoke-interface on MediaId ([8d5a50e](https://github.com/XXLC/grok-morphe-patches/commit/8d5a50e2db0618e32dad399d69903d8f871c075b))",
+  "download_url": "https://github.com/XXLC/grok-morphe-patches/releases/download/v1.5.0-dev.4/patches-1.5.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.5.0-dev.3"
+  "version": "1.5.0-dev.4"
 }
